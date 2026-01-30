@@ -2,19 +2,18 @@ flowchart LR
     %% Define Lanes
     subgraph CUST[Customer]
     ASN["Send ASN\n(Shipment, PO, Container,\nDescription, HS Code, UDFs)"]
-    END_CUST(((   ))
     end
 
     subgraph WMS[WMS System]
     ASN_INGEST[Ingest ASN\nStore Expected Data]
-    LOAD_TEMPLATE["Load Customer Template\n(UDFs, required fields)"]
-    GEN_PALLET_ID["Generate Pallet ID\n(Manual print trigger)"]
-    REC_SCREEN[Open Receiving Screen\nAuto-fill ASN data]
+    LOAD_TEMPLATE["Load Customer Template\n(UDFs, Required Fields)"]
+    GEN_PALLET_ID["Generate Pallet ID\n(Manual Print Trigger)"]
+    REC_SCREEN[Open Receiving Screen\nAuto-fill ASN Data]
     SAVE_PALLET[Save Pallet Record\nCBM Auto-calc\nAudit Log]
-    SAVE_DMG[Create Damage Record\nAssign DMG-AREA\nSet HOLD]
-    SUG_LOC["Suggest Putaway Location\n(Customer Zone + HS Code Cluster)"]
+    SAVE_DMG[Create Damage Record\nAssign DMG-AREA\nSet HOLD Status]
+    SUG_LOC["Suggest Putaway Location\n(Customer Zone + HS Code)"]
     UPDATE_LOC[Update Inventory Location\nAudit Log]
-    GEN_GRN[Generate GRN\nPDF + Excel]
+    GEN_GRN["Generate GRN\n(PDF + Excel)"]
     end
 
     subgraph OP[Receiving Operator]
@@ -30,7 +29,7 @@ flowchart LR
     end
 
     subgraph QC[Damage Handling]
-    REQ_PHOTO[Photo Mandatory\nFor Damaged]
+    REQ_PHOTO["Take Mandatory Photo\n(Damaged Pallet)"]
     end
 
     subgraph PUTAWAY[Warehouse Putaway]
@@ -42,7 +41,7 @@ flowchart LR
     subgraph SUP[Supervisor]
     REVIEW_GRN[Review GRN\nValidate Accuracy]
     SEND_GRN["Send GRN\n(Email/EDI)"]
-    AUDIT["Auto Audit Log\n(Receiver, Reviewer, Sender)"]
+    AUDIT["Audit Log Updated\n(Receiver, Reviewer, Sender)"]
     end
 
     %% Flow Connections
@@ -60,4 +59,4 @@ flowchart LR
     DMG_MARK -->|No| SAVE_PALLET --> SUG_LOC --> MOVE_TO_LOC --> SCAN_LOC --> CONFIRM_PUT --> UPDATE_LOC --> GEN_GRN
     DMG_MARK -->|Yes| REQ_PHOTO --> SAVE_DMG --> GEN_GRN
 
-    GEN_GRN --> REVIEW_GRN --> SEND_GRN --> AUDIT --> END_CUST
+    GEN_GRN --> REVIEW_GRN --> SEND_GRN --> AUDIT
