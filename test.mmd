@@ -1,0 +1,63 @@
+flowchart LR
+    %% Define Lanes
+    subgraph CUST[Customer]
+    ASN["Send ASN\n(Shipment, PO, Container,\nDescription, HS Code, UDFs)"]
+    END_CUST(((   ))
+    end
+
+    subgraph WMS[WMS System]
+    ASN_INGEST[Ingest ASN\nStore Expected Data]
+    LOAD_TEMPLATE["Load Customer Template\n(UDFs, required fields)"]
+    GEN_PALLET_ID["Generate Pallet ID\n(Manual print trigger)"]
+    REC_SCREEN[Open Receiving Screen\nAuto-fill ASN data]
+    SAVE_PALLET[Save Pallet Record\nCBM Auto-calc\nAudit Log]
+    SAVE_DMG[Create Damage Record\nAssign DMG-AREA\nSet HOLD]
+    SUG_LOC["Suggest Putaway Location\n(Customer Zone + HS Code Cluster)"]
+    UPDATE_LOC[Update Inventory Location\nAudit Log]
+    GEN_GRN[Generate GRN\nPDF + Excel]
+    end
+
+    subgraph OP[Receiving Operator]
+    START_RCV[Select ASN\nStart Receiving]
+    PRINT_LABEL[Print Pallet Label]
+    APPLY_SCAN[Apply Label & Scan Pallet ID]
+    ENTER_QTY["Enter Qty\n(Carton + Piece)"]
+    ENTER_DIMS[Enter Dimensions + Weight]
+    ENTER_DESC[Confirm Description + HS Code]
+    ADD_SUBLINE["Add Sub-Lines\n(If Mixed Pallet)"]
+    PHOTO_OPT["Take Photo (Optional)"]
+    DMG_MARK["Mark as Damaged?"]
+    end
+
+    subgraph QC[Damage Handling]
+    REQ_PHOTO[Photo Mandatory\nFor Damaged]
+    end
+
+    subgraph PUTAWAY[Warehouse Putaway]
+    MOVE_TO_LOC[Move Pallet to Suggested Location]
+    SCAN_LOC[Scan Location Barcode]
+    CONFIRM_PUT[Confirm Putaway]
+    end
+
+    subgraph SUP[Supervisor]
+    REVIEW_GRN[Review GRN\nValidate Accuracy]
+    SEND_GRN["Send GRN\n(Email/EDI)"]
+    AUDIT["Auto Audit Log\n(Receiver, Reviewer, Sender)"]
+    end
+
+    %% Flow Connections
+    ASN --> ASN_INGEST --> LOAD_TEMPLATE --> START_RCV
+    START_RCV --> PRINT_LABEL --> GEN_PALLET_ID --> APPLY_SCAN
+
+    APPLY_SCAN --> REC_SCREEN
+    REC_SCREEN --> ENTER_QTY --> ENTER_DIMS --> ENTER_DESC
+
+    ENTER_DESC --> ADD_SUBLINE
+    ADD_SUBLINE --> PHOTO_OPT
+    ENTER_DESC --> PHOTO_OPT
+    PHOTO_OPT --> DMG_MARK
+
+    DMG_MARK -->|No| SAVE_PALLET --> SUG_LOC --> MOVE_TO_LOC --> SCAN_LOC --> CONFIRM_PUT --> UPDATE_LOC --> GEN_GRN
+    DMG_MARK -->|Yes| REQ_PHOTO --> SAVE_DMG --> GEN_GRN
+
+    GEN_GRN --> REVIEW_GRN --> SEND_GRN --> AUDIT --> END_CUST
